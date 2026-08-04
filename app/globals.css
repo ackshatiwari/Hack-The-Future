@@ -1,26 +1,153 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ---------------------------------------------------------------------------
+   Hack the Future — design tokens
+   Light theme only. Off-white paper, ink text, green (forest/emerald/sage)
+   accents. No dark mode.
+--------------------------------------------------------------------------- */
+
+@theme {
+  /* Neutrals */
+  --color-paper: #ffffff;
+  --color-cream: #f7faf5;
+  --color-ink: #14201a;
+  --color-ink-2: #3a4b41;
+  --color-muted: #5a6c61;
+  --color-line: #e3eae0;
+  --color-line-strong: #cedbca;
+
+  /* Sage — soft, secondary green */
+  --color-sage-50: #f2f6f0;
+  --color-sage-100: #e6ede2;
+  --color-sage-200: #d4e0cf;
+  --color-sage-300: #b6c9b0;
+  --color-sage-400: #92a98b;
+  --color-sage-600: #5f7659;
+
+  /* Forest / emerald — primary green */
+  --color-forest-400: #4aa878;
+  --color-forest-500: #2f8f61;
+  --color-forest-600: #23744e;
+  --color-forest-700: #1b5c3e;
+  --color-forest-800: #144730;
+  --color-forest-900: #0e3322;
+
+  /* Type */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, "Times New Roman",
+    serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Smooth scrolling for in-page anchors, unless the visitor asked for less motion */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Keep anchored sections clear of the sticky header */
+  :target,
+  [id] {
+    scroll-margin-top: 6.5rem;
+  }
+
+  ::selection {
+    background-color: var(--color-sage-200);
+    color: var(--color-forest-900);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-forest-600);
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------------------------------------------------------------------------
+   Section reveal — a single, subtle fade-up as a section scrolls into view.
+   The `js` class is added by an inline script in the root layout, so without
+   JavaScript the content simply renders visible.
+--------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 620ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .js .reveal[data-revealed="true"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Curriculum accordion (native <details>, so it works without JavaScript)
+--------------------------------------------------------------------------- */
+
+.week > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.week > summary::-webkit-details-marker {
+  display: none;
+}
+
+.week-chevron {
+  transition: transform 250ms ease;
+}
+
+.week[open] .week-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .week[open] .week-body {
+    animation: week-open 260ms ease-out;
+  }
+}
+
+@keyframes week-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Small utilities
+--------------------------------------------------------------------------- */
+
+/* Soft graph-paper texture used sparingly behind the hero panel */
+.dot-grid {
+  background-image: radial-gradient(var(--color-sage-200) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+}
+
+/* Balanced headline wrapping where supported */
+.text-balance {
+  text-wrap: balance;
 }

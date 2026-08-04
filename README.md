@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Hack the Future — website
 
-## Getting Started
+Information site for **Hack the Future**, a 10-week AI coding and hackathon
+program for students ages 10–13.
 
-First, run the development server:
+Built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS v4.
+
+## Running it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build
+npm run lint     # ESLint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Pages
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Route         | File                      | What's on it                                                                       |
+| ------------- | ------------------------- | ---------------------------------------------------------------------------------- |
+| `/`           | `app/page.tsx`            | Hero, program at a glance, outcomes, curriculum preview, approach, why-join teaser   |
+| `/about`      | `app/about/page.tsx`      | Mission, what we focus on, the five stages, where we stand on AI                     |
+| `/curriculum` | `app/curriculum/page.tsx` | All 10 weeks as expandable cards on a timeline                                       |
+| `/why`        | `app/why/page.tsx`        | Reasons to join, what we do and don't claim, who it fits                             |
+| `/team`       | `app/team/page.tsx`       | Three team profiles (placeholders — see below)                                       |
+| `/contact`    | `app/contact/page.tsx`    | Email invitation and `mailto:` button                                                |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Editing content
 
-## Learn More
+Copy that appears in more than one place lives in two files:
 
-To learn more about Next.js, take a look at the following resources:
+- **`lib/site.ts`** — program name, tagline, contact email, age range, length,
+  the top navigation, and the four "program at a glance" facts. Changing
+  `site.email` updates every contact button and link across the site.
+- **`lib/curriculum.ts`** — the 10 weeks (title, stage, summary, topics) and the
+  five stage groupings. The home-page preview and the curriculum page both read
+  from here, so each week only needs editing once.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Page-specific copy sits in small arrays at the top of each page file.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Team profiles
 
-## Deploy on Vercel
+`app/team/page.tsx` has a `team` array of three placeholder members. Replace
+`name`, `role`, `bio` and `skills` for each. To use a real photo, save it under
+`public/team/` and set `photo`:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```ts
+{
+  name: "Real Name",
+  role: "Instructor",
+  bio: "…",
+  skills: ["Python", "Robotics"],
+  photo: "/team/real-name.jpg",
+}
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Leaving `photo` out keeps the neutral placeholder illustration.
+
+### Dates and format
+
+`app/contact/page.tsx` has a `details` list. Two rows are marked
+`pending: true` ("Dates & schedule", "Format & location") and render as a muted
+chip. Replace the value and drop `pending` once they're confirmed.
+
+## Design system
+
+Tokens are defined in `app/globals.css` under `@theme`, which is what generates
+the Tailwind utilities:
+
+- **Neutrals** — `paper` (white), `cream` (off-white sections), `ink` / `ink-2` /
+  `muted` (text), `line` / `line-strong` (borders)
+- **Greens** — `sage-50…600` (soft secondary) and `forest-400…900` (primary;
+  `forest-700` for buttons, `forest-800` for the dark bands)
+- **Type** — Source Serif 4 for headings (`font-serif`), Inter for body
+  (`font-sans`)
+
+The site is light-theme only; there is no dark mode.
+
+Shared building blocks live in `components/ui.tsx` (`Section`, `PageHeader`,
+`SectionHeading`, `Card`, `FeatureCard`, `ButtonLink`, `ArrowLink`, `Chip`).
+Line icons and the logo mark are in `components/icons.tsx`.
+
+## Motion
+
+Deliberately restrained:
+
+- `Reveal` (`components/reveal.tsx`) fades a section up once as it scrolls into
+  view, via an `IntersectionObserver`.
+- Cards lift 2px on hover; buttons and links shift color.
+- Smooth scrolling for in-page anchors.
+
+All of it is wrapped in `prefers-reduced-motion: no-preference`, so a visitor who
+has asked for less motion gets a static page. The reveal styles also depend on a
+`js` class set by an inline script in `app/layout.tsx`, so content stays visible
+without JavaScript.
+
+The curriculum accordion uses native `<details>` elements — keyboard accessible
+and functional with JavaScript disabled. "Expand all / Collapse all" is a
+progressive enhancement on top.
