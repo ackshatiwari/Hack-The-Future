@@ -37,6 +37,27 @@
     "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-serif: var(--font-source-serif), ui-serif, Georgia, "Times New Roman",
     serif;
+  --font-display: var(--font-syne), var(--font-inter), ui-sans-serif,
+    system-ui, sans-serif;
+
+  /* ── Kandinsky canvas palette (homepage redesign) ──────────────────────
+     A warm painterly "canvas" ground with bold Bauhaus primaries and a few
+     supporting hues. Additive: the green tokens above still power the other
+     pages until the new look is rolled out to them.                        */
+  --color-canvas: #f4eee0;
+  --color-canvas-2: #ece1cd;
+  --color-chalk: #fdfbf5;
+  --color-noir: #16130e;
+  --color-noir-2: #2b251d;
+
+  --color-vermilion: #e5372a;
+  --color-vermilion-deep: #b8241a;
+  --color-cobalt: #2450c8;
+  --color-cobalt-deep: #17307d;
+  --color-gold: #f4b620;
+  --color-teal: #12a08f;
+  --color-violet: #7a3ff0;
+  --color-rose: #ee5a86;
 }
 
 @layer base {
@@ -150,4 +171,182 @@
 /* Balanced headline wrapping where supported */
 .text-balance {
   text-wrap: balance;
+}
+
+/* ===========================================================================
+   Kandinsky canvas — texture, motion, and jagged-shape utilities
+   Everything animated here sits behind a reduced-motion guard.
+=========================================================================== */
+
+/* Painterly grain laid over a positioned element via ::after. Keep the parent
+   `position: relative; overflow: hidden`. */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.045;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Decorative shapes: base layer carries the JS-driven parallax offset (--py);
+   an inner layer carries the looping animation, so the two never fight. */
+.deco {
+  transform: translate3d(0, var(--py, 0px), 0);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .anim-float {
+    animation: htf-float 7s ease-in-out infinite;
+  }
+  .anim-bob {
+    animation: htf-bob 6s ease-in-out infinite;
+  }
+  .anim-sway {
+    animation: htf-sway 9s ease-in-out infinite;
+    transform-origin: center;
+  }
+  .anim-spin {
+    animation: htf-spin 34s linear infinite;
+    transform-origin: center;
+  }
+  .anim-spin-rev {
+    animation: htf-spin 46s linear infinite reverse;
+    transform-origin: center;
+  }
+  .anim-pulse {
+    animation: htf-pulse 5s ease-in-out infinite;
+    transform-origin: center;
+  }
+}
+
+@keyframes htf-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-16px);
+  }
+}
+@keyframes htf-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(12px);
+  }
+}
+@keyframes htf-sway {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes htf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes htf-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+/* SVG-element animations for the collage. transform-box keeps rotation/scale
+   centered on the shape itself rather than the whole SVG viewport. */
+@media (prefers-reduced-motion: no-preference) {
+  .svg-spin {
+    animation: htf-spin 44s linear infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .svg-spin-rev {
+    animation: htf-spin 56s linear infinite reverse;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .svg-sway {
+    animation: htf-sway 11s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .svg-pulse {
+    animation: htf-pulse 7s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .svg-float {
+    animation: htf-float 9s ease-in-out infinite;
+  }
+}
+
+/* Jagged / angular panels. Clip-path removes the border on cut edges, so the
+   bold "offset block" behind each panel supplies the outline instead. */
+.clip-notch {
+  clip-path: polygon(0 0, 100% 0, 100% 82%, 90% 100%, 0 100%);
+}
+.clip-notch-l {
+  clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%, 0 18%);
+}
+.clip-flag {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 6% 100%, 0 78%);
+}
+.clip-shard {
+  clip-path: polygon(0 6%, 94% 0, 100% 92%, 5% 100%);
+}
+.clip-arrow {
+  clip-path: polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%);
+}
+
+/* Abstract button silhouettes */
+.clip-btn-arrow {
+  clip-path: polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%);
+}
+.clip-btn-para {
+  clip-path: polygon(9% 0, 100% 0, 91% 100%, 0 100%);
+}
+.clip-btn-tab {
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 86% 100%, 14% 100%, 0 62%);
+}
+.clip-btn-chip {
+  clip-path: polygon(
+    0 22%,
+    22% 0,
+    100% 0,
+    100% 78%,
+    78% 100%,
+    0 100%
+  );
+}
+
+/* Angled section edges — a diagonal cut instead of a flat border. */
+.edge-top {
+  clip-path: polygon(0 4vw, 100% 0, 100% 100%, 0 100%);
+}
+.edge-bottom {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4vw), 0 100%);
+}
+.edge-both {
+  clip-path: polygon(0 4vw, 100% 0, 100% calc(100% - 4vw), 0 100%);
+}
+
+/* Hard-offset "sticker" shadow used on cards and buttons. */
+.shadow-block {
+  box-shadow: 8px 8px 0 0 var(--color-noir);
+}
+.shadow-block-sm {
+  box-shadow: 5px 5px 0 0 var(--color-noir);
 }

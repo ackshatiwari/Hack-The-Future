@@ -14,10 +14,10 @@ export function CurriculumControls() {
   };
 
   const button =
-    "rounded-full border border-line-strong bg-paper px-4 py-2 text-sm font-semibold text-ink-2 transition-colors duration-200 hover:border-forest-400 hover:bg-sage-50 hover:text-forest-700";
+    "border-2 border-noir bg-chalk px-4 py-2 text-sm font-bold text-noir shadow-block-sm transition-transform duration-150 hover:translate-x-[3px] hover:translate-y-[3px] hover:shadow-none clip-btn-para";
 
   return (
-    <div className="flex gap-2">
+    <div className="flex gap-3">
       <button type="button" className={button} onClick={() => setAll(true)}>
         Expand all
       </button>
